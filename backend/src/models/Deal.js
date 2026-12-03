@@ -10,6 +10,7 @@ const SignalSchema = new mongoose.Schema(
       required: true,
     },
     confidence: { type: Number, min: 0, max: 1, default: 0.8 },
+    evidenceQuote: { type: String, default: "" }, // Direct quote proving no hallucination
   },
   { _id: false }
 );

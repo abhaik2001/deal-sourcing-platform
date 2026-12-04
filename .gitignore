@@ -1,0 +1,16 @@
+# Downloaded packages (huge folders, anyone can reinstall with npm install)
+node_modules/
+
+# Secret API keys and database passwords (NEVER share these!)
+.env
+.env.local
+.env.*.local
+
+# Next.js build output
+.next/
+out/
+
+# Logs and OS junk files
+*.log
+.DS_Store
+Thumbs.db

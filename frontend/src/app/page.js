@@ -54,8 +54,41 @@ export default function HomePage() {
   }
 
   useEffect(() => {
-    checkHealth();
-    loadDeals();
+    let cancelled = false;
+
+    async function initDashboard() {
+      try {
+        const [healthRes, dealsRes] = await Promise.all([
+          fetch(`${API_BASE}/api/health`),
+          fetch(`${API_BASE}/api/deals`),
+        ]);
+
+        const healthData = await healthRes.json();
+        const dealsData = await dealsRes.json();
+
+        if (!cancelled) {
+          setHealth(
+            healthData.dbState === "connected" ? "API & DB Online" : "DB Disconnected"
+          );
+          setDeals(dealsData.deals || []);
+        }
+      } catch (err) {
+        console.error("Dashboard init failed:", err);
+        if (!cancelled) {
+          setHealth("Backend Offline");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingDeals(false);
+        }
+      }
+    }
+
+    initDashboard();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleAnalyze(e) {

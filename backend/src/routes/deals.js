@@ -73,7 +73,7 @@ router.post("/analyze", async (req, res) => {
 // POST /api/deals/search - semantic vector search by meaning
 router.post("/search", async (req, res) => {
     try {
-        const { query, sector = "", limit = 5, provider = "gemini" } = req.body;
+        const { query, sector = "", limit = 5,minScore = 0.52, provider = "gemini" } = req.body;
 
         if (!query || !query.trim()) {
             return res.status(400).json({ error: "Please provide a search query." });
@@ -134,6 +134,7 @@ router.post("/search", async (req, res) => {
                     const { embedding, ...rest } = d;
                     return { ...rest, similarityScore };
                 })
+                .filter((d) => d.similarityScore >= Number(minScore))
                 .sort((a, b) => b.similarityScore - a.similarityScore)
                 .slice(0, Number(limit));
         }
